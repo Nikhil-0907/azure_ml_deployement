@@ -1,0 +1,60 @@
+training code:
+
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import LabelEncoder
+import joblib
+
+df = pd.read_csv("netflix_titles.csv")
+
+df = df[['release_year', 'duration', 'rating']]
+
+df['duration'] = df['duration'].str.extract('(\d+)').astype(float)
+df['duration'] = df['duration'].fillna(0)
+
+df['rating'] = df['rating'].fillna("Unknown").astype(str)
+
+X = df[['release_year', 'duration']]
+y = df['rating']
+
+le = LabelEncoder()
+y = le.fit_transform(y)
+
+model = LogisticRegression(max_iter=200)
+model.fit(X, y)
+
+joblib.dump(model, "model.pkl")
+
+print("Model trained successfully")
+
+
+
+model register:
+
+from azureml.core import Workspace, Model
+
+ws = Workspace.from_config()
+
+Model.register(workspace=ws,
+               model_path="model.pkl",
+               model_name="my_model")
+
+
+score.py
+
+
+import json
+import joblib
+import numpy as np
+import os
+
+def init():
+    global model
+    model_path = os.path.join(os.getenv("AZUREML_MODEL_DIR"), "model.pkl")
+    model = joblib.load(model_path)
+
+def run(data):
+    data = json.loads(data)
+    X = np.array(data["data"])
+    result = model.predict(X)
+    return result.tolist()
