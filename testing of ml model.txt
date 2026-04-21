@@ -1,0 +1,17 @@
+import requests
+import json
+
+url = "YOUR_ENDPOINT_URL"
+api_key = "YOUR_KEY"
+
+headers = {
+    "Content-Type": "application/json",
+    "Authorization": f"Bearer {api_key}"
+}
+
+data = {
+    "data": [[2020, 90]]
+}
+
+response = requests.post(url, headers=headers, json=data)
+print(response.json())
